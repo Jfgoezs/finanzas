@@ -2,32 +2,97 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Estilos personalizados para mejorar la apariencia */
-@layer components {
-  .btn-primary {
-    @apply bg-blue-600 text-white px-4 py-2 rounded-xl hover:bg-blue-700 transition-all duration-200 shadow-md hover:shadow-lg;
-  }
-  
-  .card {
-    @apply bg-white rounded-2xl shadow-lg border border-gray-200 hover:shadow-xl transition-all duration-300;
-  }
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+* {
+  font-family: 'Inter', sans-serif;
 }
 
-/* Personalizar el scrollbar */
+/* Personalización del scrollbar */
 ::-webkit-scrollbar {
-  width: 6px;
+  width: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #f1f1f1;
+  background: rgba(30, 41, 59, 0.5);
   border-radius: 10px;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #c1c1c1;
+  background: rgba(100, 116, 139, 0.5);
   border-radius: 10px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #a8a8a8;
+  background: rgba(148, 163, 184, 0.7);
+}
+
+/* Mejoras para Ant Design en modo dark */
+.ant-picker {
+  background: rgba(30, 41, 59, 0.5) !important;
+  border-color: #475569 !important;
+}
+
+.ant-picker-input > input {
+  color: #e2e8f0 !important;
+}
+
+.ant-select-selector {
+  background: rgba(30, 41, 59, 0.5) !important;
+  border-color: #475569 !important;
+  color: #e2e8f0 !important;
+}
+
+.ant-statistic-content {
+  color: inherit !important;
+}
+
+/* Efectos de glassmorphism */
+.glass {
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+/* Animaciones personalizadas */
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+}
+
+.float-animation {
+  animation: float 3s ease-in-out infinite;
+}
+
+
+/* En app/globals.css - agregar al final del archivo */
+
+/* Quitar fondos grises de los selects de Ant Design */
+.ant-select-selector {
+  background-color: white !important;
+  border-color: #d1d5db !important;
+}
+
+.ant-select-selector:hover {
+  border-color: #3b82f6 !important;
+}
+
+.ant-select-focused .ant-select-selector {
+  border-color: #3b82f6 !important;
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.1) !important;
+}
+
+/* También para el DatePicker por si acaso */
+.ant-picker {
+  background-color: white !important;
+  border-color: #d1d5db !important;
+}
+
+.ant-picker:hover {
+  border-color: #3b82f6 !important;
+}
+
+.ant-picker-focused {
+  border-color: #3b82f6 !important;
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.1) !important;
 }
