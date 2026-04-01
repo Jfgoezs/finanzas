@@ -39,18 +39,25 @@ ChartJS.register(
 
 const categorias = [
   'Alimentación', 'Transporte', 'Vivienda', 'Salud', 'Entretenimiento',
-  'Educación', 'Ropa', 'Tecnología', 'Viajes', 'Otros', 'Nómina'
+  'Educación', 'Ropa', 'Tecnología', 'Viajes', 'Otros', 'Nómina', 'Trabajo Extra'
 ]
+
+// Función para formatear el mes actual
+const getCurrentMonthFormatted = () => {
+  const now = new Date()
+  return now.toLocaleDateString('es-CO', { year: 'numeric', month: 'long' })
+}
 
 export default function Home() {
   const [transactions, setTransactions] = useState([])
+  const [allTransactions, setAllTransactions] = useState([])
   const [loading, setLoading] = useState(true)
   const [showModal, setShowModal] = useState(false)
   const [editingTransaction, setEditingTransaction] = useState(null)
   const [filters, setFilters] = useState({
     tipo: 'todos',
     categoria: 'todas',
-    mes: getCurrentMonth(),
+    mes: getCurrentMonth(), // 👈 Ahora usa el mes actual
     search: '',
   })
   const [pagination, setPagination] = useState({
@@ -69,6 +76,18 @@ export default function Home() {
     nota: '',
   })
 
+  // Función para traer TODAS las transacciones (sin filtros) - para la gráfica
+  const fetchAllTransactions = async () => {
+    try {
+      const response = await fetch(`/api/transactions?limit=1000`)
+      const data = await response.json()
+      setAllTransactions(data.transactions || [])
+    } catch (error) {
+      console.error('Error fetching all transactions:', error)
+    }
+  }
+
+  // Función para traer transacciones filtradas - para tabla y KPIs
   const fetchTransactions = async () => {
     setLoading(true)
     try {
@@ -81,7 +100,7 @@ export default function Home() {
       const response = await fetch(`/api/transactions?${params}`)
       const data = await response.json()
 
-      setTransactions(data.transactions)
+      setTransactions(data.transactions || [])
       setPagination(data.pagination)
     } catch (error) {
       console.error('Error fetching transactions:', error)
@@ -90,10 +109,17 @@ export default function Home() {
     }
   }
 
+  // Cargar todas las transacciones una sola vez al inicio
+  useEffect(() => {
+    fetchAllTransactions()
+  }, [])
+
+  // Cargar transacciones filtradas cuando cambian los filtros
   useEffect(() => {
     fetchTransactions()
   }, [filters, pagination.page])
 
+  // KPIs calculados sobre las transacciones FILTRADAS
   const kpis = transactions.reduce(
     (acc, transaction) => {
       if (transaction.tipo === 'ingreso') {
@@ -107,35 +133,7 @@ export default function Home() {
   )
   kpis.balance = kpis.ingresos - kpis.gastos
 
-  // PRIMERO calcular datosPorMes
-  const datosPorMes = transactions.reduce((acc, transaction) => {
-    const mes = new Date(transaction.fecha).toLocaleDateString('es-CO', {
-      year: 'numeric',
-      month: 'short'
-    })
-    if (!acc[mes]) {
-      acc[mes] = { ingresos: 0, gastos: 0 }
-    }
-    if (transaction.tipo === 'ingreso') {
-      acc[mes].ingresos += parseFloat(transaction.monto)
-    } else {
-      acc[mes].gastos += parseFloat(transaction.monto)
-    }
-    return acc
-  }, {})
-
-  // LUEGO calcular los promedios mensuales
-  const ingresosMensuales = Object.values(datosPorMes).map(d => d.ingresos);
-  const gastosMensuales = Object.values(datosPorMes).map(d => d.gastos);
-
-  const promedioIngresosMensual = ingresosMensuales.length > 0
-    ? ingresosMensuales.reduce((a, b) => a + b, 0) / ingresosMensuales.length
-    : 0;
-
-  const promedioGastosMensual = gastosMensuales.length > 0
-    ? gastosMensuales.reduce((a, b) => a + b, 0) / gastosMensuales.length
-    : 0;
-
+  // Datos para la gráfica de gastos por categoría (usando transacciones FILTRADAS)
   const gastosPorCategoria = transactions
     .filter(t => t.tipo === 'gasto')
     .reduce((acc, transaction) => {
@@ -144,7 +142,36 @@ export default function Home() {
       return acc
     }, {})
 
-  // Configuración para gráficos
+  // Calcular promedios mensuales (sobre transacciones FILTRADAS)
+  const datosPorMesFiltrados = transactions.reduce((acc, transaction) => {
+    const fecha = new Date(transaction.fecha)
+    const mesKey = `${fecha.getFullYear()}-${fecha.getMonth()}`
+
+    if (!acc[mesKey]) {
+      acc[mesKey] = { ingresos: 0, gastos: 0 }
+    }
+
+    if (transaction.tipo === 'ingreso') {
+      acc[mesKey].ingresos += parseFloat(transaction.monto)
+    } else {
+      acc[mesKey].gastos += parseFloat(transaction.monto)
+    }
+    return acc
+  }, {})
+
+  const mesesConDatos = Object.values(datosPorMesFiltrados)
+  const ingresosMensuales = mesesConDatos.map(d => d.ingresos)
+  const gastosMensuales = mesesConDatos.map(d => d.gastos)
+
+  const promedioIngresosMensual = ingresosMensuales.length > 0
+    ? ingresosMensuales.reduce((a, b) => a + b, 0) / ingresosMensuales.length
+    : 0
+
+  const promedioGastosMensual = gastosMensuales.length > 0
+    ? gastosMensuales.reduce((a, b) => a + b, 0) / gastosMensuales.length
+    : 0
+
+  // Configuración para gráfico de dona
   const doughnutData = {
     labels: Object.keys(gastosPorCategoria),
     datasets: [
@@ -175,49 +202,6 @@ export default function Home() {
     cutout: '75%',
   }
 
-  const lineData = {
-    labels: Object.keys(datosPorMes),
-    datasets: [
-      {
-        label: 'Ingresos',
-        data: Object.values(datosPorMes).map(d => d.ingresos),
-        borderColor: '#10B981',
-        backgroundColor: 'rgba(16, 185, 129, 0.1)',
-        borderWidth: 3,
-        tension: 0.4,
-        fill: true,
-      },
-      {
-        label: 'Gastos',
-        data: Object.values(datosPorMes).map(d => d.gastos),
-        borderColor: '#EF4444',
-        backgroundColor: 'rgba(239, 68, 68, 0.1)',
-        borderWidth: 3,
-        tension: 0.4,
-        fill: true,
-      },
-    ],
-  }
-
-  const lineOptions = {
-    responsive: true,
-    maintainAspectRatio: false,
-    plugins: {
-      legend: {
-        position: 'top',
-      },
-    },
-    scales: {
-      y: {
-        beginAtZero: true,
-        grid: { color: 'rgba(0, 0, 0, 0.1)' },
-      },
-      x: {
-        grid: { color: 'rgba(0, 0, 0, 0.1)' },
-      },
-    },
-  }
-
   const handleSubmit = async (e) => {
     e.preventDefault()
     try {
@@ -239,6 +223,7 @@ export default function Home() {
         setShowModal(false)
         setEditingTransaction(null)
         resetForm()
+        fetchAllTransactions()
         fetchTransactions()
       }
     } catch (error) {
@@ -273,6 +258,7 @@ export default function Home() {
             method: 'DELETE',
           })
           if (response.ok) {
+            fetchAllTransactions()
             fetchTransactions()
           }
         } catch (error) {
@@ -315,6 +301,15 @@ export default function Home() {
       >
         <div className="mx-auto py-6 px-4 sm:px-6 lg:px-8 max-w-7xl">
           <Header />
+          
+          {/* Indicador del mes actual */}
+          <div className="mb-4 flex justify-end">
+            <div className="bg-blue-50 border border-blue-200 rounded-lg px-4 py-2 inline-flex items-center gap-2">
+              <span className="text-blue-600 text-sm font-medium">📅 Mes actual:</span>
+              <span className="text-blue-800 font-semibold">{getCurrentMonthFormatted()}</span>
+            </div>
+          </div>
+          
           <KPICards kpis={kpis} />
           <Filters
             filters={filters}
@@ -324,11 +319,10 @@ export default function Home() {
             categorias={categorias}
           />
           <ChartsSection
-            lineData={lineData}
-            lineOptions={lineOptions}
+            allTransactions={allTransactions}
+            tipoFiltro={filters.tipo}  
             doughnutData={doughnutData}
             doughnutOptions={doughnutOptions}
-            kpis={kpis}
             transactions={transactions}
             loading={loading}
             pagination={pagination}

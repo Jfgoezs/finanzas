@@ -1,18 +1,18 @@
 'use client'
 
-import { Line, Doughnut } from 'react-chartjs-2'
+import { Doughnut } from 'react-chartjs-2'
 import { Card, Table, Tag, Button, Pagination } from 'antd'
 import { motion } from 'framer-motion'
-import { BarChartOutlined, PieChartOutlined, PlusOutlined, EditOutlined, DeleteOutlined } from '@ant-design/icons'
-import { formatCurrency, formatDate } from '../../../lib/utils'
+import { PieChartOutlined, PlusOutlined, EditOutlined, DeleteOutlined } from '@ant-design/icons'
+import { formatCurrency } from '../../../lib/utils'
 import { useState } from 'react'
+import FinancialEvolutionChart from './FinancialEvolutionChart'
 
 export default function ChartsSection({
-  lineData,
-  lineOptions,
+  allTransactions,
+  tipoFiltro,  
   doughnutData,
   doughnutOptions,
-  kpis,
   transactions,
   loading,
   pagination,
@@ -128,23 +128,8 @@ export default function ChartsSection({
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6">
-      {/* Evolución Financiera - Ocupa 2 columnas */}
-      <motion.div
-        className="lg:col-span-2"
-        initial={{ opacity: 0, x: -20 }}
-        animate={{ opacity: 1, x: 0 }}
-        transition={{ duration: 0.6, delay: 0.3 }}
-      >
-        <Card className="h-full border border-gray-200 shadow-sm rounded-lg">
-          <div className="flex items-center gap-2 mb-4">
-            <BarChartOutlined className="text-blue-500" />
-            <h3 className="font-semibold text-gray-900">Evolución Financiera</h3>
-          </div>
-          <div className="h-64">
-            <Line data={lineData} options={lineOptions} />
-          </div>
-        </Card>
-      </motion.div>
+      {/* Evolución Financiera - Usando el nuevo componente con Recharts */}
+      <FinancialEvolutionChart transactions={allTransactions} tipoFiltro={tipoFiltro} />
 
       {/* Distribución de Gastos - Columna 3 */}
       <motion.div
@@ -169,7 +154,7 @@ export default function ChartsSection({
         </Card>
       </motion.div>
 
-      {/* TransactionsTable - Ocupa 2 columnas en fila 2 - CON PAGINACIÓN INDEPENDIENTE */}
+      {/* TransactionsTable - Ocupa 2 columnas en fila 2 */}
       <motion.div
         className="lg:col-span-2"
         initial={{ opacity: 0, y: 20 }}
@@ -199,7 +184,6 @@ export default function ChartsSection({
               </div>
             ) : (
               <div className="flex flex-col">
-                {/* Tabla con máximo 4 filas */}
                 <Table
                   dataSource={displayedTransactions}
                   columns={columns}
@@ -209,7 +193,6 @@ export default function ChartsSection({
                   size="small"
                 />
 
-                {/* Paginación local - solo para esta tabla */}
                 {transactions.length > tablePagination.limit && (
                   <div className="flex justify-between items-center mt-4 pt-4 border-t border-gray-200">
                     <span className="text-sm text-gray-600">

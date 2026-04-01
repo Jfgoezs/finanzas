@@ -17,7 +17,7 @@ export default function Filters({ filters, setFilters, pagination, setPagination
       const month = String(date.month() + 1).padStart(2, '0')
       setFilters({ ...filters, mes: `${year}-${month}`, page: 1 })
     } else {
-      setFilters({ ...filters, mes: getCurrentMonth(), page: 1 })
+      setFilters({ ...filters, mes: 'todos', page: 1 })
     }
   }
 
@@ -71,8 +71,10 @@ export default function Filters({ filters, setFilters, pagination, setPagination
           </label>
           <DatePicker
             picker="month"
-            value={filters.mes ? dayjs(filters.mes) : null}
+            value={filters.mes !== 'todos' ? dayjs(filters.mes) : null}
             onChange={handleMonthChange}
+            allowClear
+            placeholder="Todos los meses"
             className="w-full"
             suffixIcon={<CalendarOutlined className="text-gray-400" />}
           />
@@ -99,7 +101,7 @@ export default function Filters({ filters, setFilters, pagination, setPagination
             setFilters({
               tipo: 'todos',
               categoria: 'todas',
-              mes: getCurrentMonth(),
+              mes: 'todos',
               search: '',
             })
             setPagination({ ...pagination, page: 1 })

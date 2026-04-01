@@ -10,27 +10,33 @@ export async function GET(request) {
     const search = searchParams.get('search')
     const page = parseInt(searchParams.get('page') || '1')
     const limit = parseInt(searchParams.get('limit') || '10')
-
     const skip = (page - 1) * limit
 
-    const where = {}
-    
-    if (tipo && tipo !== 'todos') where.tipo = tipo
-    if (categoria && categoria !== 'todas') where.categoria = categoria
-    if (search) {
-      where.OR = [
-        { descripcion: { contains: search, mode: 'insensitive' } },
-        { nota: { contains: search, mode: 'insensitive' } }
-      ]
+    // Construir el where dinámico
+    let where = {}
+
+    if (tipo && tipo !== 'todos') {
+      where.tipo = tipo
     }
-    if (mes) {
+
+    if (categoria && categoria !== 'todas') {
+      where.categoria = categoria
+    }
+
+    if (mes && mes !== 'todos') {
       const [year, month] = mes.split('-')
       const startDate = new Date(parseInt(year), parseInt(month) - 1, 1)
-      const endDate = new Date(parseInt(year), parseInt(month), 1)
-      
+      const endDate = new Date(parseInt(year), parseInt(month), 0)
       where.fecha = {
         gte: startDate,
-        lt: endDate
+        lte: endDate,
+      }
+    }
+
+    if (search) {
+      where.descripcion = {
+        contains: search,
+        mode: 'insensitive',
       }
     }
 
@@ -41,7 +47,7 @@ export async function GET(request) {
         skip,
         take: limit,
       }),
-      prisma.transaction.count({ where })
+      prisma.transaction.count({ where }),
     ])
 
     return NextResponse.json({
@@ -50,10 +56,11 @@ export async function GET(request) {
         page,
         limit,
         total,
-        pages: Math.ceil(total / limit)
-      }
+        pages: Math.ceil(total / limit),
+      },
     })
   } catch (error) {
+    console.error('Error fetching transactions:', error)
     return NextResponse.json(
       { error: 'Error fetching transactions' },
       { status: 500 }
@@ -64,29 +71,25 @@ export async function GET(request) {
 export async function POST(request) {
   try {
     const body = await request.json()
-    
     const { descripcion, monto, tipo, categoria, fecha, nota } = body
-
-    if (!descripcion || !monto || !tipo || !categoria || !fecha) {
-      return NextResponse.json(
-        { error: 'Missing required fields' },
-        { status: 400 }
-      )
-    }
 
     const transaction = await prisma.transaction.create({
       data: {
+        id: `tx_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
         descripcion,
         monto: parseFloat(monto),
         tipo,
         categoria,
         fecha: new Date(fecha),
         nota: nota || null,
+        createdAt: new Date(),
+        updatedAt: new Date(),
       },
     })
 
     return NextResponse.json(transaction)
   } catch (error) {
+    console.error('Error creating transaction:', error)
     return NextResponse.json(
       { error: 'Error creating transaction' },
       { status: 500 }
