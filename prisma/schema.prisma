@@ -1,10 +1,22 @@
 generator client {
   provider = "prisma-client-js"
-  previewFeatures = ["referentialIntegrity"]
 }
 
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
-  relationMode = "prisma"
+}
+
+model Transaction {
+  id          String   @id
+  descripcion String
+  monto       Decimal  @db.Decimal(65, 30)
+  tipo        String   // "ingreso" o "gasto"
+  categoria   String
+  fecha       DateTime
+  nota        String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("transactions")
 }
