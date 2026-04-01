@@ -57,7 +57,7 @@ export default function Home() {
   const [filters, setFilters] = useState({
     tipo: 'todos',
     categoria: 'todas',
-    mes: getCurrentMonth(), // 👈 Ahora usa el mes actual
+    mes: getCurrentMonth(),
     search: '',
   })
   const [pagination, setPagination] = useState({
@@ -101,9 +101,10 @@ export default function Home() {
       const data = await response.json()
 
       setTransactions(data.transactions || [])
-      setPagination(data.pagination)
+      setPagination(data.pagination || { page: 1, limit: 10, total: 0, pages: 0 })
     } catch (error) {
       console.error('Error fetching transactions:', error)
+      setPagination({ page: 1, limit: 10, total: 0, pages: 0 })
     } finally {
       setLoading(false)
     }
@@ -280,6 +281,9 @@ export default function Home() {
     setEditingTransaction(null)
   }
 
+  // Validación para evitar errores durante el renderizado inicial
+  const safePagination = pagination || { page: 1, limit: 10, total: 0, pages: 0 }
+
   return (
     <ConfigProvider
       locale={esES}
@@ -314,7 +318,7 @@ export default function Home() {
           <Filters
             filters={filters}
             setFilters={setFilters}
-            pagination={pagination}
+            pagination={safePagination}
             setPagination={setPagination}
             categorias={categorias}
           />
@@ -325,7 +329,7 @@ export default function Home() {
             doughnutOptions={doughnutOptions}
             transactions={transactions}
             loading={loading}
-            pagination={pagination}
+            pagination={safePagination}
             setPagination={setPagination}
             handleEdit={handleEdit}
             handleDelete={handleDelete}
