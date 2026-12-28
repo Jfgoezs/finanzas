@@ -1,27 +1,60 @@
-# Finanzas Mini - Dashboard Personal
+# Finanzas Mini
 
-Aplicación full-stack para control de finanzas personales construida con Next.js, Tailwind CSS, Prisma y PostgreSQL.
+Personal finance dashboard to record income and expenses and see where the money goes.
 
-## Características
+**[Live demo](https://finanzas-mini.jfgoezs.online/)** · Next.js 14 · Tailwind CSS · Prisma · PostgreSQL
 
-- ✅ CRUD completo de transacciones
-- ✅ Filtros por tipo, categoría, mes y búsqueda
-- ✅ KPIs en tiempo real (ingresos, gastos, balance)
-- ✅ Gráficos dinámicos (línea y pastel)
-- ✅ Formato de moneda COP
-- ✅ Responsive design
+> 🇪🇸 Dashboard de finanzas personales para registrar ingresos y gastos y visualizar en qué se va el dinero.
 
-## Stack Tecnológico
+## Features
 
-- **Frontend**: Next.js 14 (App Router), Tailwind CSS, Chart.js
-- **Backend**: Next.js API Routes
-- **Database**: PostgreSQL (Neon) + Prisma ORM
-- **Deploy**: Vercel
+- Create, edit and delete transactions
+- Filter by type, category and month, and search by description
+- Summary cards for income, expenses and balance
+- Line chart of income and expenses over time
+- Doughnut chart of expenses by category
+- Paginated API with server-side filtering
+- Amounts formatted in Colombian pesos (COP)
+- Responsive layout
 
-## Desarrollo Local
+The interface is in Spanish.
 
-1. **Clonar y instalar dependencias**:
-   ```bash
-   git clone <repo-url>
-   cd finanzas-mini
-   npm install
+## Tech stack
+
+| Layer | Tools |
+| --- | --- |
+| Frontend | Next.js 14 (App Router), React 18, Tailwind CSS, Ant Design, Framer Motion |
+| Charts | Chart.js, Recharts |
+| Backend | Next.js Route Handlers |
+| Database | PostgreSQL (Neon), Prisma ORM |
+| Deployment | Vercel |
+
+## API
+
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| `GET` | `/api/transactions` | List transactions. Accepts `tipo`, `categoria`, `mes`, `search`, `page` and `limit` |
+| `POST` | `/api/transactions` | Create a transaction |
+| `PUT` | `/api/transactions/:id` | Update a transaction |
+| `DELETE` | `/api/transactions/:id` | Delete a transaction |
+
+## Getting started
+
+You need Node.js 18.17 or later and a PostgreSQL database.
+
+```bash
+git clone https://github.com/Jfgoezs/finanzas.git
+cd finanzas
+npm install
+cp .env.example .env    # then fill in your own values
+npm run db:push
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000).
+
+To load sample data, run `npm run db:seed`. **This deletes every existing transaction first**, so only use it on a development database.
+
+## Author
+
+**Felipe Goez** · [Portfolio](https://jfgoezs.online/) · [LinkedIn](https://www.linkedin.com/in/jfgoezs/)
