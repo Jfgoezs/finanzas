@@ -5,7 +5,9 @@ import {
   CalendarOutlined,
   SearchOutlined,
   ReloadOutlined,
-  FilterOutlined
+  FilterOutlined,
+  LeftOutlined,
+  RightOutlined
 } from '@ant-design/icons'
 import dayjs from 'dayjs'
 import { getCurrentMonth } from '../../../lib/utils'
@@ -20,6 +22,10 @@ export default function Filters({ filters, setFilters, pagination, setPagination
       setFilters({ ...filters, mes: 'todos', page: 1 })
     }
   }
+
+  // La navegación llega hasta el mes actual
+  const mesActual = dayjs().startOf('month')
+  const mesSeleccionado = filters.mes !== 'todos' ? dayjs(filters.mes) : null
 
   return (
     <div className="bg-white rounded-lg border border-gray-200 p-4 mb-6">
@@ -69,15 +75,29 @@ export default function Filters({ filters, setFilters, pagination, setPagination
           <label className="block text-sm font-medium text-gray-700 mb-1">
             Mes
           </label>
-          <DatePicker
-            picker="month"
-            value={filters.mes !== 'todos' ? dayjs(filters.mes) : null}
-            onChange={handleMonthChange}
-            allowClear
-            placeholder="Todos los meses"
-            className="w-full"
-            suffixIcon={<CalendarOutlined className="text-gray-400" />}
-          />
+          <div className="flex gap-1">
+            <Button
+              icon={<LeftOutlined />}
+              aria-label="Mes anterior"
+              onClick={() => handleMonthChange((mesSeleccionado || mesActual).subtract(1, 'month'))}
+            />
+            <DatePicker
+              picker="month"
+              value={mesSeleccionado}
+              onChange={handleMonthChange}
+              disabledDate={(date) => date.isAfter(mesActual, 'month')}
+              allowClear
+              placeholder="Todos los meses"
+              className="w-full"
+              suffixIcon={<CalendarOutlined className="text-gray-400" />}
+            />
+            <Button
+              icon={<RightOutlined />}
+              aria-label="Mes siguiente"
+              disabled={!mesSeleccionado || !mesSeleccionado.isBefore(mesActual, 'month')}
+              onClick={() => handleMonthChange(mesSeleccionado.add(1, 'month'))}
+            />
+          </div>
         </div>
 
         <div>

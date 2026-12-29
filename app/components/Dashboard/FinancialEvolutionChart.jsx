@@ -3,6 +3,7 @@
 import { Card } from 'antd'
 import { motion } from 'framer-motion'
 import { BarChartOutlined } from '@ant-design/icons'
+import { getCurrentMonth } from '../../../lib/utils'
 import {
   LineChart,
   Line,
@@ -53,8 +54,12 @@ export default function FinancialEvolutionChart({ transactions, tipoFiltro }) {
       }
     })
 
-    // Ordenar por fecha cronológicamente
-    const mesesOrdenados = Object.values(datosPorMes).sort((a, b) => a.fecha - b.fecha)
+    // Últimos 12 meses en orden, sin pasar del mes actual
+    const mesesOrdenados = Object.entries(datosPorMes)
+      .filter(([mesKey]) => mesKey <= getCurrentMonth())
+      .sort(([a], [b]) => a.localeCompare(b))
+      .slice(-12)
+      .map(([, datos]) => datos)
     
     const chartData = mesesOrdenados.map(m => ({
       mes: m.nombre,

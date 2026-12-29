@@ -124,6 +124,7 @@ export default function TransactionModal({
                     size="large"
                     value={formData.fecha ? dayjs(formData.fecha) : null}
                     onChange={(date) => setFormData({ ...formData, fecha: date ? date.format('YYYY-MM-DD') : '' })}
+                    disabledDate={(date) => date.isAfter(dayjs(), 'day')}
                     className="w-full rounded"
                   />
                 </div>
