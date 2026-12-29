@@ -62,7 +62,7 @@ export default function Home() {
   })
   const [pagination, setPagination] = useState({
     page: 1,
-    limit: 10,
+    limit: 1000, // los totales y gráficas usan todo el resultado; la tabla pagina aparte
     total: 0,
     pages: 0,
   })

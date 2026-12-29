@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { prisma } from '../../../lib/prisma'
+import { parseFecha } from '../../../lib/utils'
 
 export async function GET(request) {
   try {
@@ -25,11 +26,11 @@ export async function GET(request) {
 
     if (mes && mes !== 'todos') {
       const [year, month] = mes.split('-')
-      const startDate = new Date(parseInt(year), parseInt(month) - 1, 1)
-      const endDate = new Date(parseInt(year), parseInt(month), 0)
+      const startDate = new Date(Date.UTC(parseInt(year), parseInt(month) - 1, 1))
+      const endDate = new Date(Date.UTC(parseInt(year), parseInt(month), 1))
       where.fecha = {
         gte: startDate,
-        lte: endDate,
+        lt: endDate,
       }
     }
 
@@ -80,7 +81,7 @@ export async function POST(request) {
         monto: parseFloat(monto),
         tipo,
         categoria,
-        fecha: new Date(fecha),
+        fecha: parseFecha(fecha),
         nota: nota || null,
         createdAt: new Date(),
         updatedAt: new Date(),

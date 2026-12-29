@@ -33,7 +33,10 @@ export default function ChartsSection({
   })
 
   // Calcular las transacciones a mostrar en la tabla
-  const startIndex = (tablePagination.page - 1) * tablePagination.limit
+  // Al filtrar puede haber menos páginas que la seleccionada
+  const totalPages = Math.max(1, Math.ceil(transactions.length / tablePagination.limit))
+  const currentPage = Math.min(tablePagination.page, totalPages)
+  const startIndex = (currentPage - 1) * tablePagination.limit
   const endIndex = startIndex + tablePagination.limit
   const displayedTransactions = transactions.slice(startIndex, endIndex)
 
@@ -200,7 +203,7 @@ export default function ChartsSection({
                       {transactions.length} transacciones
                     </span>
                     <Pagination
-                      current={tablePagination.page}
+                      current={currentPage}
                       total={transactions.length}
                       pageSize={tablePagination.limit}
                       onChange={(page) => setTablePagination(prev => ({ ...prev, page }))}

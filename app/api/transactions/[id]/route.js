@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { prisma } from '../../../../lib/prisma'
+import { parseFecha } from '../../../../lib/utils'
 
 export async function PUT(request, { params }) {
   try {
@@ -15,7 +16,7 @@ export async function PUT(request, { params }) {
         monto: parseFloat(monto),
         tipo,
         categoria,
-        fecha: new Date(fecha),
+        fecha: parseFecha(fecha),
         nota: nota || null,
       },
     })

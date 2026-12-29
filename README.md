@@ -55,6 +55,10 @@ Open [http://localhost:3000](http://localhost:3000).
 
 To load sample data, run `npm run db:seed`. **This deletes every existing transaction first**, so only use it on a development database.
 
+## Demo data
+
+The live demo runs with `DEMO_MODE=true` on its own database, set in `DEMO_DATABASE_URL`. A daily Vercel cron calls `/api/cron/restore-demo` (protected by `CRON_SECRET`), which **deletes everything** and reloads fictional data from `lib/demo.mjs`, with dates relative to today. Locally, `npm run db:seed:demo` does the same. Without both variables neither one touches any database, and `DATABASE_URL` is never reset.
+
 ## Author
 
 **Felipe Goez** · [Portfolio](https://jfgoezs.online/) · [LinkedIn](https://www.linkedin.com/in/jfgoezs/)
