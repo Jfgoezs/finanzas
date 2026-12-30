@@ -9,10 +9,11 @@ Personal finance dashboard to record income and expenses and see where the money
 ## Features
 
 - Create, edit and delete transactions
-- Filter by type, category and month, and search by description
-- Summary cards for income, expenses and balance
-- Line chart of income and expenses over time
-- Doughnut chart of expenses by category
+- See what is left this month, how much of the income was spent and how it compares with the previous month
+- Line chart of income and expenses over the last twelve months; click a month to open it
+- Doughnut chart of expenses by category; click one to filter the list
+- Monthly averages of income, expenses and balance
+- Filter by type and category, and search by description or note
 - Paginated API with server-side filtering
 - Amounts formatted in Colombian pesos (COP)
 - Responsive layout
@@ -23,8 +24,8 @@ The interface is in Spanish.
 
 | Layer | Tools |
 | --- | --- |
-| Frontend | Next.js 14 (App Router), React 18, Tailwind CSS, Ant Design, Framer Motion |
-| Charts | Chart.js, Recharts |
+| Frontend | Next.js 14 (App Router), React 18, Tailwind CSS, Ant Design |
+| Charts | Recharts |
 | Backend | Next.js Route Handlers |
 | Database | PostgreSQL (Neon), Prisma ORM |
 | Deployment | Vercel |

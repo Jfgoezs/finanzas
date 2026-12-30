@@ -2,97 +2,106 @@
 @tailwind components;
 @tailwind utilities;
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
-
-* {
-  font-family: 'Inter', sans-serif;
+body {
+  background: #f3f3f2;
+  color: #2a2a2a;
+  font-family: var(--fuente), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
 
-/* Personalización del scrollbar */
-::-webkit-scrollbar {
-  width: 8px;
+:focus-visible {
+  outline: 1.5px solid currentColor;
+  outline-offset: 3px;
 }
 
-::-webkit-scrollbar-track {
-  background: rgba(30, 41, 59, 0.5);
-  border-radius: 10px;
+/* Bodoni afina tanto los trazos que un 4 parece un 1: se fija un corte más robusto */
+.font-serif,
+.titulo,
+.formulario .monto {
+  font-variation-settings: 'opsz' 11;
 }
 
-::-webkit-scrollbar-thumb {
-  background: rgba(100, 116, 139, 0.5);
-  border-radius: 10px;
+.font-serif.cifra {
+  font-variation-settings: 'opsz' 24;
 }
 
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(148, 163, 184, 0.7);
+@layer components {
+  .ancho {
+    width: min(100% - 2.5rem, 76rem);
+    margin-inline: auto;
+  }
+
+  .titulo {
+    @apply font-serif text-[1.75rem] leading-tight tracking-[-0.01em];
+  }
+
+  .panel {
+    @apply rounded-[14px] bg-[#363636] p-5 md:p-7;
+  }
+
+  .flecha {
+    @apply grid h-10 w-10 place-items-center rounded-full border border-grafito/50 text-xs transition-colors hover:border-grafito hover:bg-grafito hover:text-white disabled:pointer-events-none disabled:opacity-30;
+  }
+
+  .enlace {
+    @apply underline decoration-1 underline-offset-[6px] transition-opacity hover:opacity-60;
+  }
 }
 
-/* Mejoras para Ant Design en modo dark */
-.ant-picker {
-  background: rgba(30, 41, 59, 0.5) !important;
-  border-color: #475569 !important;
+/* Luz de estudio sobre plata */
+.plata {
+  background:
+    radial-gradient(60rem 34rem at 18% 0%, rgb(255 255 255 / 0.75), transparent 70%),
+    linear-gradient(100deg, #dededd, #c0c0c0);
 }
 
-.ant-picker-input > input {
-  color: #e2e8f0 !important;
+/* El arco nace de la sección oscura; dentro, el nivel es lo que queda del ingreso */
+.nivel {
+  background: linear-gradient(#ededec, #b9b9b8);
+  transition: height 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+  animation: subir 1.2s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
-.ant-select-selector {
-  background: rgba(30, 41, 59, 0.5) !important;
-  border-color: #475569 !important;
-  color: #e2e8f0 !important;
+@keyframes subir {
+  from {
+    height: 0;
+  }
 }
 
-.ant-statistic-content {
-  color: inherit !important;
+.elegir-mes.ant-picker {
+  padding: 0;
+  background: none;
 }
 
-/* Efectos de glassmorphism */
-.glass {
-  background: rgba(255, 255, 255, 0.1);
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+.elegir-mes.ant-picker .ant-picker-input > input {
+  width: 9.5em;
+  font-size: 1.0625rem;
+  cursor: pointer;
 }
 
-/* Animaciones personalizadas */
-@keyframes float {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-10px); }
+.formulario .ant-form-item {
+  margin-bottom: 1.1rem;
 }
 
-.float-animation {
-  animation: float 3s ease-in-out infinite;
+.formulario .monto {
+  width: 100%;
 }
 
-
-/* En app/globals.css - agregar al final del archivo */
-
-/* Quitar fondos grises de los selects de Ant Design */
-.ant-select-selector {
-  background-color: white !important;
-  border-color: #d1d5db !important;
+.formulario .monto .ant-input-number-prefix,
+.formulario .monto input {
+  font-family: var(--fuente-titulos), Didot, serif;
+  font-size: 1.875rem;
 }
 
-.ant-select-selector:hover {
-  border-color: #3b82f6 !important;
+.formulario .monto input {
+  height: 3.75rem;
 }
 
-.ant-select-focused .ant-select-selector {
-  border-color: #3b82f6 !important;
-  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.1) !important;
-}
-
-/* También para el DatePicker por si acaso */
-.ant-picker {
-  background-color: white !important;
-  border-color: #d1d5db !important;
-}
-
-.ant-picker:hover {
-  border-color: #3b82f6 !important;
-}
-
-.ant-picker-focused {
-  border-color: #3b82f6 !important;
-  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.1) !important;
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }
